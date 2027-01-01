@@ -4,7 +4,7 @@
 """Draws the SVGs in this folder. Run: uv run art/build.py"""
 import json, math, re, tempfile, urllib.request
 import xml.etree.ElementTree as ET
-from functools import cache
+from functools import cache, partial
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -292,9 +292,79 @@ def stack(c, phone):
     return svg(w, h, css, frame + "".join(units), c)
 
 
+# ---- command-line tools: what each one prints, shortened from its real output
+
+CHECK = "\u2713"  # drawn by hand, the font has no check mark
+TOOLS = {
+    "gsh": ("SSH to all your servers from one jump host. Names, tags, tunnels and commands on many servers at once.", [
+        ("$ gsh ls @web", "fg"),
+        ("NAME  HOST        USER  PORT  JUMP  KEY  TAGS", "dim"),
+        ("web1  192.0.2.10  root  22    edge  -    web", "fg"),
+        ("web2  192.0.2.11  root  22    edge  -    web", "fg"),
+        ("", "fg"),
+        ("2 server(s)", "fg")]),
+    "archiver": ("Encrypted backups of databases and files, kept on your server or sent to Telegram and Discord.", [
+        ("$ archiver run", "fg"),
+        ("--- [db] type=database ---", "fg"),
+        ("[INFO]  Dumping mysql: shop @ localhost:3306", "fg"),
+        ("[INFO]  Encrypted: db-2027-01-01_03-00-00.tar.gz.enc", "fg"),
+        ("--- [www] type=files ---", "fg"),
+        ("[INFO]  Encrypted: www-2027-01-01_03-00-09.tar.gz.enc", "fg")]),
+    "certy": ("Free SSL certificates with one command, even without root on shared cPanel hosting. Renews them by itself.", [
+        ("$ certy -d example.com --wildcard", "fg"),
+        ("Requesting SSL for example.com *.example.com", "dim"),
+        (CHECK + " DNS record added via cPanel", "fg"),
+        ("Waiting for DNS...", "dim"),
+        (CHECK + " SSL ready for example.com", "fg"),
+        (CHECK + " Installed on cPanel: example.com", "fg")]),
+    "zone cloner": ("Copies a Cloudflare zone's rules and settings to another domain or account. Never touches DNS records.", [
+        ("$ python3 cloudflare_clone.py --dry-run", "fg"),
+        (CHECK + " Source zone found", "fg"),
+        (CHECK + " Target zone found", "fg"),
+        (CHECK + " API access verified", "fg"),
+        ("DNS", "fg"),
+        ("  NOT TOUCHED", "good")]),
+}
+
+
+def wrap(s, size, limit):
+    lines = [""]
+    for word in s.split():
+        longer = f"{lines[-1]} {word}".strip()
+        if width(longer, size) > limit:
+            lines.append(word)
+        else:
+            lines[-1] = longer
+    return lines
+
+
+def tool(c, phone, name):
+    about, output = TOOLS[name]
+    size, step = (11.5, 20) if phone else (14.5, 23)
+    about_size = 17
+    lines = wrap(about, about_size, 390 if phone else 290)
+    px, py = (0, 52 + len(lines) * 24) if phone else (330, 0)
+    w, ph = 400 if phone else 880, len(output) * step + 30
+    body = mono(name, 1, 26 if phone else 36, 26, c["fg"], weight=600)
+    for n, line in enumerate(lines):
+        body += text(line, 1, (54 if phone else 68) + n * 24, about_size, c["dim"])
+    body += f'<rect x="{px + .5}" y="{py + .5}" width="{w - px - 1}" height="{ph - 1}" rx="6" fill="{c["rail"]}" stroke="{c["faint"]}"/>'
+    em = width("0", size, "geist-mono")
+    assert all(len(s) * em < w - px - 28 for s, _ in output), f"{name}: output is wider than its terminal"
+    for n, (s, tone) in enumerate(output):
+        x, y = px + 16, py + 18 + n * step + size * .8
+        for mark, color in (("$", "good"), (CHECK, "good"), ("[INFO]", "alert")):
+            if s.startswith(mark):
+                body += (f'<path d="M{x + 1:g} {y - 4:.1f}l2.5 3 4.5-7.5" stroke="{c[color]}" stroke-width="1.6"/>' if mark == CHECK
+                         else mono(mark, x, y, size, c[color], weight=500))
+                s = " " * len(mark) + s[len(mark):]
+        body += mono(s, x, y, size, c[tone], weight=600 if n == 0 else 400)
+    return svg(w, py + ph, "", body, c)
+
+
 for theme, colours in THEMES.items():
     for phone in (False, True):
-        for name, draw in (("hero", hero), ("stack", stack)):
+        for name, draw in (("hero", hero), ("stack", stack), *((f"tool-{t.replace(' ', '-')}", partial(tool, name=t)) for t in TOOLS)):
             file = OUT / f"{name}-{theme}{'-phone' if phone else ''}.svg"
             file.write_text(draw(colours, phone))
             ET.parse(file)  # GitHub shows nothing at all for broken XML

@@ -35,10 +35,71 @@ When I catch myself doing a job twice, I write a script for it, usually in plain
 
 ## Command-line tools
 
-- **[gsh](https://github.com/s7net/GlyNet-Shell)** manages SSH to all your servers from one jump host
-- **[archiver](https://github.com/s7net/archiver)** backs up databases and files, encrypts them and sends them to Telegram or Discord
-- **[certy](https://github.com/s7net/certy)** gets a free SSL certificate with one command, even without root
-- **[zone cloner](https://github.com/s7net/cloudflare-zone-cloner)** copies a Cloudflare zone's rules and settings to another domain or account
+<a href="https://github.com/s7net/GlyNet-Shell">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="art/tool-gsh-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="art/tool-gsh-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="art/tool-gsh-dark.svg">
+  <img src="art/tool-gsh-light.svg" width="100%" alt="gsh: SSH to all your servers from one jump host. Names, tags, tunnels and commands on many servers at once. The terminal shows gsh ls listing two servers with their host, user, port and tags.">
+</picture>
+</a>
+
+<a href="https://github.com/s7net/archiver">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="art/tool-archiver-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="art/tool-archiver-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="art/tool-archiver-dark.svg">
+  <img src="art/tool-archiver-light.svg" width="100%" alt="archiver: encrypted backups of databases and files, kept on your server or sent to Telegram and Discord. The terminal shows a MySQL database being dumped, checked and encrypted.">
+</picture>
+</a>
+
+<a href="https://github.com/s7net/certy">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="art/tool-certy-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="art/tool-certy-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="art/tool-certy-dark.svg">
+  <img src="art/tool-certy-light.svg" width="100%" alt="certy: free SSL certificates with one command, even without root on shared cPanel hosting. Renews them by itself. The terminal shows a wildcard certificate being issued and installed.">
+</picture>
+</a>
+
+<a href="https://github.com/s7net/cloudflare-zone-cloner">
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="art/tool-zone-cloner-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="art/tool-zone-cloner-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="art/tool-zone-cloner-dark.svg">
+  <img src="art/tool-zone-cloner-light.svg" width="100%" alt="zone cloner: copies a Cloudflare zone's rules and settings to another domain or account. Never touches DNS records. The terminal shows a dry run that finds both zones and leaves DNS alone.">
+</picture>
+</a>
+
+<details>
+<summary><b>Install</b></summary>
+<br>
+
+gsh
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/s7net/GlyNet-Shell/refs/heads/main/install-gsh.sh | bash
+```
+
+archiver
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/s7net/archiver/refs/heads/main/install.sh | bash
+```
+
+certy
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/s7net/certy/main/install.sh | bash
+```
+
+zone cloner, which needs Python 3.10 or newer
+
+```bash
+git clone https://github.com/s7net/cloudflare-zone-cloner.git
+```
+
+</details>
 
 ## Stack
 
