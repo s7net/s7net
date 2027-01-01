@@ -19,9 +19,9 @@ CACHE.mkdir(exist_ok=True)
 
 THEMES = {
     "dark": dict(fg="#f0f6fc", dim="#9198a1", line="#8b949e", faint="#3d444d", top="#232a33", left="#12171e", right="#1a2028",
-                 rail="#151b23", panel="#0d1117", good="#62c073", bad="#ff6166", wait="#ffb224", alert="#52a8ff"),
+                 rail="#151b23", shade=.35, panel="#0d1117", good="#62c073", bad="#ff6166", wait="#ffb224", alert="#52a8ff"),
     "light": dict(fg="#1f2328", dim="#59636e", line="#59636e", faint="#d1d9e0", top="#ffffff", left="#dfe4ea", right="#eff2f5",
-                  rail="#eff2f5", panel="#ffffff", good="#1a7f37", bad="#cf222e", wait="#9a6700", alert="#0969da"),
+                  rail="#eff2f5", shade=.07, panel="#ffffff", good="#1a7f37", bad="#cf222e", wait="#9a6700", alert="#0969da"),
 }
 
 
@@ -87,6 +87,10 @@ def left(x, y, z, body):
     return plane(TURN, TILT, 0, TALL, at(x, y, z), body)
 
 
+def right(x, y, z, body):
+    return plane(TURN, -TILT, 0, TALL, at(x, y, z), body)
+
+
 def box(x, y, z, w, d, h):
     def face(kind, *pts):
         p = " ".join("%.1f,%.1f" % at(*q) for q in pts)
@@ -99,6 +103,7 @@ def box(x, y, z, w, d, h):
 # ---- hero: nine servers; one falls over, the others take its work, it comes back
 
 GAP, SIZE, SLAB = 94, 50, 13
+VISITORS = 505  # how far down its line the visitors stand
 LOOP = 20  # seconds; two servers fail in it, half a loop apart
 VICTIMS = {8: "a", 2: "b"}
 FALLEN = [(-4, 0, -2), (15, 13, 5), (-20, 20, -7), (10, 34, 9)]
@@ -113,6 +118,8 @@ def hero_css(c):
         "*{vector-effect:non-scaling-stroke}",
         f".t{{fill:{c['top']}}}.l{{fill:{c['left']}}}.r{{fill:{c['right']}}}",
         f".pulse{{stroke:{c['good']};stroke-width:1.5;stroke-dasharray:18 82;animation:pulse 2.4s linear infinite}}",
+        f".floor>*{{fill:{c['rail']};stroke:{c['faint']}}}",
+        f".idle{{opacity:0;animation:idle {LOOP // 2}s linear infinite}}@keyframes idle{{0%,19%{{opacity:1}}21%,97%{{opacity:0}}100%{{opacity:1}}}}",
         "@keyframes pulse{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}",
         ".busy,.b.say{opacity:0}",
         f".a,.b{{animation:{LOOP}s linear infinite}}.b{{animation-delay:-{LOOP // 2}s}}",
@@ -148,6 +155,7 @@ def server(i, c):
         if n == 1:  # a second lamp while this server does somebody else's work
             front += "".join(lamp(c["good"], f"busy {v}") for v in "ab" if v != who)
         body = box(x, y, z, SIZE, SIZE, SLAB) + left(x, y + SIZE, z + SLAB, front)
+        body += right(x + SIZE, y + SIZE, z + SLAB, f'<path opacity=".4" d="{"".join(f"M{8 + o * 5} 6.5h2" for o in range(7))}"/>')
         if n == 3:
             body += top(x, y, z + SLAB, mono(f"web-{i + 1}", SIZE / 2, SIZE / 2 + 4, 12, c["fg"], weight=500, anchor="middle"))
         slab = f' class="s{n} {who}" style="transform-origin:{cx:.1f}px {cy:.1f}px"' if who else ""
@@ -155,7 +163,7 @@ def server(i, c):
     return f'<g class="{f"edge {who}" if who else ""}">{"".join(out)}</g>'
 
 
-def cluster(c):
+def cluster(c, visitors):
     mid = GAP + SIZE / 2
     wires, pulses = [], []
     for i in range(9):
@@ -164,23 +172,35 @@ def cluster(c):
         wires.append(f'<path d="{d}" opacity=".45"/>')
         p = f'<path d="{d}" pathLength="100" class="pulse" style="animation-delay:{-(i * 5 % 9) * .27:.2f}s"/>'
         pulses.append(f'<g class="cut {who}">{p}</g>' if who else p)
-    entry = f"M-86 700V{GAP + 49}"
-    ground = (f'<rect x="-40" y="-14" width="{GAP * 2 + SIZE + 54}" height="{GAP * 2 + SIZE + 28}" rx="6" stroke="{c["faint"]}"/>'
-              f'<path d="{entry}" stroke="{c["faint"]}"/><path d="{entry}" pathLength="100" class="pulse"/>')
+    entry = f"M-86 {VISITORS if visitors else 700}V{GAP + 49}"
+    shade = "".join(f'<rect x="{i % 3 * GAP + 4}" y="{i // 3 * GAP + 6}" width="{SIZE + 12}" height="{SIZE}" fill="#000" opacity="{c["shade"]}" stroke="none"/>'
+                    for i in range(9))
+    ground = f'{shade}<path d="{entry}" stroke="{c["faint"]}" stroke-width="1.5"/><path d="{entry}" pathLength="100" class="pulse"/>'
+    floor = f'<g class="floor">{box(-44, -20, -9, GAP * 2 + SIZE + 64, GAP * 2 + SIZE + 40, 8)}</g>'
     arrows = "M11 24H20M20 24 34 12M20 24H36M20 24 34 36M29 11.5l5.5 .2-1 5.3M32 20l4.5 4-4.5 4M33.5 31l1 5.3-5.5 .2"
     order = sorted(range(9), key=lambda i: i % 3 + i // 3)  # back to front
-    return (top(0, 0, 0, ground + "".join(wires + pulses)) + box(-110, GAP + 1, 0, 48, 48, 12)
+    globe = "M36 24a12 12 0 1 1-24 0a12 12 0 1 1 24 0M12 24h24M24 12c8 7 8 17 0 24c-8-7-8-17 0-24"
+    people = (box(-110, VISITORS, 0, 48, 48, 12)
+              + top(-110, VISITORS, 12, f'<path stroke="{c["alert"]}" stroke-width="1.5" d="{globe}"/>')) if visitors else ""
+    return (floor + top(0, 0, 0, ground + "".join(wires + pulses)) + box(-110, GAP + 1, 0, 48, 48, 12)
             + top(-110, GAP + 1, 12, f'<path stroke="{c["good"]}" stroke-width="1.5" d="{arrows}"/>')
-            + "".join(server(i, c) for i in order))
+            + "".join(server(i, c) for i in order) + people)
 
 
-def log(c, x, y, size):
-    out = []
+TIMES = {"a": ("03:12:04", "03:12:04", "03:12:05", "03:12:09"), "b": ("17:40:31", "17:40:31", "17:40:32", "17:40:36")}
+
+
+def log(c, x, y, w, size):
+    step = size * 1.85
+    row = lambda n: y + 14 + step * n + size
+    out = [f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{step * 4 + 20:.0f}" rx="6" fill="{c["rail"]}" stroke="{c["faint"]}"/>',
+           mono("9 servers are running", x + 16, row(0), size, c["dim"], extra='class="idle"')]
     for i, who in VICTIMS.items():
         lines = [(f"web-{i + 1} went down", "bad"), ("traffic moved to the other 8", "fg"),
                  ("alert sent on Telegram", "alert"), (f"web-{i + 1} restarted by itself", "good")]
         for n, (s, tone) in enumerate(lines):
-            out.append(mono(s, x, y + n * size * 1.75, size, c[tone], extra=f'class="say say{n} {who}"'))
+            line = mono(TIMES[who][n], x + 16, row(n), size, c["dim"]) + mono(s, x + 16 + width("0" * 10, size, "geist-mono"), row(n), size, c[tone], weight=500)
+            out.append(f'<g class="say say{n} {who}">{line}</g>')
     return "".join(out)
 
 
@@ -192,14 +212,16 @@ def svg(w, h, css, body, c):
 def hero(c, phone):
     name = "~/AmirHossein"
     if phone:
-        w, h, scene, at_log = 400, 520, "translate(212 190) scale(.8)", (4, 432, 14)
+        w, h, scene, at_log = 400, 566, "translate(208 200) scale(.8)", (0, 444, 400, 13)
+        labels = ""
         body = mono(name, -2, 44, 51, c["fg"], weight=600)
         body += text("DevOps engineer. I run Linux servers", 2, 80, 19, c["dim"]) + text("and build tools for them.", 2, 106, 19, c["dim"])
     else:
-        w, h, scene, at_log = 880, 480, "translate(622 196) scale(1.02)", (4, 206, 15)
+        w, h, scene, at_log = 880, 540, "translate(622 244) scale(1.02)", (0, 184, 332, 13)
+        labels = mono("load balancer", 447, 210, 13, c["dim"], anchor="middle") + mono("visitors", 132, 507, 13, c["dim"])
         body = mono(name, -4, 88, 112, c["fg"], weight=600)
         body += text("DevOps engineer. I run Linux servers and build tools for them.", 2, 134, 23, c["dim"])
-    return svg(w, h, hero_css(c), body + f'<g transform="{scene}">{cluster(c)}</g>' + log(c, *at_log), c)
+    return svg(w, h, hero_css(c), body + f'<g transform="{scene}">{cluster(c, not phone)}</g>' + labels + log(c, *at_log), c)
 
 
 # ---- stack: a server rack, one unit per topic
