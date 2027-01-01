@@ -16,22 +16,22 @@ When I catch myself doing a job twice, I write a script for it, usually in plain
 <a href="https://github.com/s7net/ControlH"><img src="art/controlh.webp" width="340" align="left" alt="ControlH listing the servers of a Hetzner project, with sample data"></a>
 <h3><a href="https://github.com/s7net/ControlH">ControlH</a></h3>
 <p>A web panel for Hetzner Cloud: every project, server and IP in one place. One command installs it, and it needs no database. My fork of <a href="https://github.com/ErfJabs/Hector">ErfJabs/Hector</a>.</p>
-<br clear="both">
+<br clear="both"><br>
 
 <a href="https://github.com/s7net/MonitorFlare"><img src="art/monitorflare.webp" width="340" align="left" alt="MonitorFlare status page in Persian showing 24 hours of uptime"></a>
 <h3><a href="https://github.com/s7net/MonitorFlare">MonitorFlare</a></h3>
 <p>Uptime monitoring and a status page on your own Cloudflare account, with no server to maintain. My fork of <a href="https://github.com/ByteHolic/MonitorFlare">ByteHolic/MonitorFlare</a>, plus a <a href="https://github.com/s7net/monitorflare-node">Rust agent</a> for server metrics.</p>
-<br clear="both">
+<br clear="both"><br>
 
 <a href="https://github.com/s7net/LinuxCMD"><img src="art/linuxcmd.webp" width="340" align="left" alt="LinuxCMD home page in Persian with a penguin and an in-browser terminal"></a>
 <h3><a href="https://github.com/s7net/LinuxCMD">LinuxCMD</a></h3>
 <p>A Persian reference for Linux: more than 1,690 commands taken apart flag by flag, with a simulated terminal. <a href="https://linux-cmd-one.vercel.app">Open it</a>.</p>
-<br clear="both">
+<br clear="both"><br>
 
 <a href="https://github.com/s7net/Ghabooli"><img src="art/ghabooli.webp" width="340" align="left" alt="Three phone screens from the Ghabooli driving theory game"></a>
 <h3><a href="https://github.com/s7net/Ghabooli">Ghabooli</a></h3>
 <p>The Iranian driving theory test as a game, with 283 road signs and full mock exams. Works offline. <a href="https://ghabooli.pages.dev">Play it</a>.</p>
-<br clear="both">
+<br clear="both"><br>
 
 ## Command-line tools
 
