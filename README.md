@@ -46,3 +46,12 @@ When I catch myself doing a job twice, I write a script for it, usually in plain
 - **[archiver](https://github.com/s7net/archiver)** backs up databases and files, encrypts them and sends them to Telegram or Discord
 - **[certy](https://github.com/s7net/certy)** gets a free SSL certificate with one command, even without root
 - **[zone cloner](https://github.com/s7net/cloudflare-zone-cloner)** copies a Cloudflare zone's rules and settings to another domain or account
+
+## Stack
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="art/stack-dark-phone.svg">
+  <source media="(max-width: 600px)" srcset="art/stack-light-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="art/stack-dark.svg">
+  <img src="art/stack-light.svg" width="100%" alt="A server rack with one unit per topic. Systems: Debian, Ubuntu, AlmaLinux, CentOS, Alpine. Hosting: Hetzner, Azure, DigitalOcean, Infomaniak, Cloudflare, Asiatech. Infrastructure: Docker, Kubernetes, Terraform, Ansible, Nginx. Delivery: GitHub Actions, GitLab CI. Monitoring: Prometheus, Grafana, Netdata, ELK Stack, Datadog, New Relic. Networking: routing, firewalls, tunnels, Xray Core, CDN. Data: MySQL, PostgreSQL, MongoDB, Redis, SQLite, S3, Rclone. Languages: Bash, Python, PHP, Go, TypeScript, C++.">
+</picture>
