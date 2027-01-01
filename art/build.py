@@ -359,7 +359,7 @@ def tool(c, phone, name):
                          else mono(mark, x, y, size, c[color], weight=500))
                 s = " " * len(mark) + s[len(mark):]
         body += mono(s, x, y, size, c[tone], weight=600 if n == 0 else 400)
-    return svg(w, py + ph, "", body, c)
+    return svg(w, py + ph + (26 if phone else 12), "", body, c)  # room before the next tool
 
 
 for theme, colours in THEMES.items():
